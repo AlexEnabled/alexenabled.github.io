@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Most College Scorecard earnings columns are not per-school</title>
+<meta name="description" content="Every History bachelor's programme in the US reports the same earnings figure. 7,479 business programmes share twenty values. The column with 77% coverage is pooled, not per institution.">
+<link rel="canonical" href="https://alexenabled.github.io/degree-pay.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Most College Scorecard earnings columns are not per-school">
+<meta property="og:description" content="The best-covered earnings columns are pooled. Here is how to tell, and what the real one shows.">
+<meta property="og:url" content="https://alexenabled.github.io/degree-pay.html">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Most College Scorecard earnings columns are not per-school","author":{"@type":"Person","name":"Alex"},"datePublished":"2026-12-06","mainEntityOfPage":{"@type":"WebPage","@id":"https://alexenabled.github.io/degree-pay.html"}}
+</script>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Most College Scorecard earnings columns are not per-school</h1>
+<p class="lede">Every History bachelor&rsquo;s programme in the United States reports the same median earnings figure. All 1,276 of them. If your analysis ranks schools on that column, it is ranking a number they merely share.</p>
+<p class="meta">Alex &middot; 6 December 2026 &middot; 223,587 programme rows, field-of-study release</p>
+
+<h2>The trap</h2>
+
+<p>The Department of Education&rsquo;s College Scorecard field-of-study file is one row per institution &times; programme &times; credential level, 230 columns wide. The earnings columns that look most useful are <code>EARN_MDN_1YR_NAT</code>, <code>EARN_MDN_5YR_NAT</code> and <code>EARN_MDN_7YR_NAT</code>: filled in for <strong>77%</strong> of rows, and sitting right next to the institution name.</p>
+
+<p>They are not per-institution figures. Count the distinct values within a single field:</p>
+
+<table>
+<tr><th>field, bachelor&rsquo;s</th><th>programmes</th><th>distinct earnings values</th></tr>
+<tr><td>Business Administration</td><td>7,479</td><td>20</td></tr>
+<tr><td>Computer Science</td><td>2,556</td><td>10</td></tr>
+<tr><td>Registered Nursing</td><td>4,650</td><td>23</td></tr>
+<tr><td>History</td><td>1,276</td><td><strong>1</strong></td></tr>
+</table>
+
+<p>An analysis built on that column produces a ranking that looks entirely reasonable and is mostly an artefact. Nothing in the file warns you, and the column name does not either &mdash; <code>NAT</code> marks the earnings source, not an average.</p>
+
+<h2>How to tell, in four lines</h2>
+
+<pre><code>from collections import defaultdict
+vals = defaultdict(set)
+for row in rows:                      # one row per programme
+    vals[(row["CIPCODE"], row["CREDLEV"])].add(row[COLUMN])
+# if len(v) is 1 for whole fields, the column is pooled</code></pre>
+
+<p>Run it against any column before you rank anything with it. The genuinely per-institution column in this file is <code>EARN_MDN_4YR</code>: 85&ndash;92% of its values are unique within a field, which is what a real per-school figure looks like. The price is coverage &mdash; <strong>24.9%</strong> of rows instead of 77%.</p>
+
+<p>That trade is the whole decision. A quarter of the data that means what it says beats three quarters that does not.</p>
+
+<h2>What the real column shows</h2>
+
+<p>Not &ldquo;which degree pays most&rdquo; &mdash; that list is everywhere and mostly says medicine and engineering. The question this data can answer, and almost nobody asks, is <strong>how much the institution matters for a given subject</strong>.</p>
+
+<p>For each field, the 10th and 90th percentile of four-year earnings across the institutions offering it:</p>
+
+<table>
+<tr><th>field, bachelor&rsquo;s</th><th>10th percentile</th><th>90th percentile</th><th>spread</th></tr>
+<tr><td>Philosophy</td><td>$34,925</td><td>$71,409</td><td><strong>2.04&times;</strong></td></tr>
+<tr><td>Registered Nursing</td><td>$49,309</td><td>$95,918</td><td>1.95&times;</td></tr>
+<tr><td>Computer Science</td><td>$62,276</td><td>$120,729</td><td>1.94&times;</td></tr>
+<tr><td>Architecture</td><td>$55,657</td><td>$76,363</td><td>1.37&times;</td></tr>
+<tr><td>Mechanical Engineering</td><td>$81,714</td><td>$111,410</td><td><strong>1.36&times;</strong></td></tr>
+</table>
+
+<p>Where the spread is narrow the subject decides the outcome. Where it is wide the institution does. For a mechanical engineer the shortlist barely matters; for a philosopher it is most of the decision.</p>
+
+<h2>Three-quarters of programmes publish nothing</h2>
+
+<p>Of 223,587 programme rows, <strong>55,624 (24.9%)</strong> publish a per-institution earnings figure and <strong>36,413 (16.3%)</strong> publish both earnings and median debt. The rest are suppressed to protect small cohorts &mdash; and suppression hits the smallest programmes first, so everything above describes the larger programmes at the larger institutions. A field that looks thin may be thriving somewhere too small to report.</p>
+
+<h2>What none of it can tell you</h2>
+
+<p>Whether the degree <em>caused</em> the earnings. Institutions admit different people in different places, and no column here separates teaching from selection. Nor what you personally would earn &mdash; these are medians, and half of each cohort earned less. Nor anything about cost of living: a $70,000 median in San Francisco and one in rural Ohio sit in the same column.</p>
+
+<h2>The full set</h2>
+
+<p>83 field-and-credential reports across associate&rsquo;s, bachelor&rsquo;s and master&rsquo;s &mdash; the median, the spread, the debt-to-earnings ratio, and the highest and lowest reported programmes by name &mdash; plus both tools, so you can run it on the current release.</p>
+
+<p><a class="cta" href="https://appenable.gumroad.com/l/ejejs">What a Degree Actually Pays &mdash; &euro;39</a></p>
+
+<p>The source file is free and public. The four-line check above is free too, and it is the part worth stealing.</p>
+
+<footer>
+<p class="meta">Independent analysis of public data. Not endorsed by the US Department of Education or any institution named. More measured notes: <a href="https://alexenabled.github.io/">alexenabled.github.io</a></p>
+</footer>
+
+</div>
+</body>
+</html>
