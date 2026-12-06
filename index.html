@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Measured notes on coding agents — Alex</title>
+<meta name="description" content="Short studies on what coding agents actually cost and actually catch, each with the method, the raw numbers and the times the measurement was wrong first.">
+<link rel="canonical" href="https://alexenabled.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Measured notes on coding agents">
+<meta property="og:description" content="Short studies on what coding agents actually cost and actually catch — method, raw numbers, and the measurement bugs found along the way.">
+<meta property="og:url" content="https://alexenabled.github.io/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="wrap">
+
+<h1>Measured notes on coding agents</h1>
+<p class="lede">Most of what is written about what Claude Code costs is arithmetic on a guess. These are the same questions, measured — with the method, the raw numbers, and the times my own measurement turned out to be wrong first.</p>
+<p class="meta">Alex · appenable · last updated 6 December 2026</p>
+
+<h2>The studies</h2>
+
+<h3><a href="https://alexenabled.github.io/claude-code-token-costs/">The “wasted tokens” number everyone quotes is about 16× too high</a></h3>
+<p>34,434 of my own Claude Code requests, read out of the transcripts the tool already writes. 59 tool schemas were sent on request after request and never invoked once — 30.67M tokens. Priced the way the popular guides price it, that reads as $117 of waste. It is about <strong>$7.43</strong>, because 97% of input tokens are cache reads and cache reads bill at a tenth of the input rate.</p>
+
+<h3><a href="https://alexenabled.github.io/claude-code-token-costs/token-savings-measured.html">Which token fixes actually save money: fifteen configurations, one variable at a time</a></h3>
+<p>The best prefix trim available saved <strong>$1.64 per 10,000 requests</strong>. Changing which model answers moved the same workload by <strong>$37.77</strong>. <code>--allowedTools</code> saves exactly zero — it is a permission filter, not a payload filter, and the schemas are still sent. <code>--tools</code> is the flag that changes what goes over the wire.</p>
+
+<h3><a href="https://alexenabled.github.io/claude-code-token-costs/subagent-economics.html">Subagents cost 2× more at 1,700 lines and 4.3× less at 10,300</a></h3>
+<p>One task, four repository sizes, seven configurations, 36 recorded runs. Delegation has a crossover, and below it the thing usually described as free leverage costs roughly double. On a sparse task the delegated arm’s precision collapsed to 0.714 against 1.000 for a single session — a scanner handed twenty modules cannot see that the base rate is one in two hundred.</p>
+
+<h3><a href="https://alexenabled.github.io/ai-citation-accuracy/">About 1 in 12 AI-sourced claims cites a real page that does not contain the quote</a></h3>
+<p>Even when you explicitly ask for a URL and a verbatim quote. The archetype is the correct documentation link beside a sentence that was reconstructed from memory rather than copied — invisible to a reader, who sees a plausible quote next to a correct link.</p>
+
+<h3><a href="https://alexenabled.github.io/claude-code-token-costs/headless-claude-md.html">Headless Claude Code does not read your CLAUDE.md</a></h3>
+<p>0 of 3 runs followed it; 3 of 3 did with <code>--append-system-prompt</code>. Small, and it quietly invalidates a lot of headless automation.</p>
+
+<h3><a href="https://alexenabled.github.io/repo-xray-samples/what-static-readers-get-wrong.html">Why dead-code and dependency tools lie to you</a></h3>
+<p>Eleven structural reasons a static reading of a codebase reaches a false conclusion, with real reports for netbox, immich, outline and documenso. immich went from 970 “dead” files to 16 once the eleven were fixed.</p>
+
+<h2>How these are written</h2>
+<p>Every figure comes from a recorded run rather than an estimate, each study says what it could not measure, and each one lists the times the measurement itself was wrong before the result was. That last section is usually the most useful part: four of the bugs found while writing these made the first answer look <em>better</em> than the truth.</p>
+
+<h2>Tools</h2>
+<p>Some of the harnesses are for sale at <a href="https://appenable.gumroad.com/">appenable.gumroad.com</a>, and one free single-file tool is on <a href="https://github.com/AlexEnabled/repo-xray-lite">GitHub</a>. Every number on every page above is reproducible without buying anything — the method is in the page.</p>
+
+<footer>
+<p>Written by Alex. Corrections are welcome and get published: if a number here is wrong, I would rather know.</p>
+</footer>
+
+</div>
+</body>
+</html>
