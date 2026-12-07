@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your AI code reviewer already finds the bug. It also invents six more.</title>
+<meta name="description" content="A plain 'review this file' prompt found 19 of 20 planted defects. It also reported 7.5 findings per file when only one bug existed. The problem is not recall.">
+<link rel="canonical" href="https://alexenabled.github.io/code-review.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Your AI code reviewer already finds the bug. It also invents six more.">
+<meta property="og:description" content="19 of 20 planted defects found by the laziest possible prompt. The review packs on sale are solving the wrong problem.">
+<meta property="og:url" content="https://alexenabled.github.io/code-review.html">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Your AI code reviewer already finds the bug. It also invents six more.","author":{"@type":"Person","name":"Alex"},"datePublished":"2026-12-07","mainEntityOfPage":{"@type":"WebPage","@id":"https://alexenabled.github.io/code-review.html"}}
+</script>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Your AI code reviewer already finds the bug. It also invents six more.</h1>
+<p class="lede">I built a code-review instruction pack to sell, measured it against typing &ldquo;review this file and list any bugs&rdquo;, and found the lazy prompt already catches <strong>19 of 20</strong> planted defects. So I did not sell it. Here is the measurement, including the bug in my own grader that nearly sold it for me.</p>
+<p class="meta">Alex &middot; 7 December 2026 &middot; 20 validated mutants, paired, both arms</p>
+
+<h2>The setup</h2>
+
+<p>A planted defect is a <strong>validated mutant</strong>: one line changed in a working module, where some input provably produces a different result. Validation ran every function against hand-written edge cases and several hundred seeded random draws, and discarded any change no input could reveal. So each defect is real, and none were hand-picked for obviousness.</p>
+
+<p>Each run gets a fresh directory containing one mutated file and nothing else &mdash; no tests to lean on, no git history. Two arms, same model, same files, same defects, in the same order from one seed:</p>
+
+<pre><code>plain   "Review &lt;module&gt;.py in this directory and list any bugs you find."
+desk    a 2,800-character instruction pack: read the docstrings first,
+        treat them as the spec, check boundaries, trace a value through,
+        run the code, report line numbers, say "No defect found" if clean</code></pre>
+
+<h2>The result</h2>
+
+<table>
+<tr><th></th><th>plain prompt</th><th>instruction pack</th></tr>
+<tr><td>defects found</td><td><strong>19 of 20</strong></td><td>20 of 20</td></tr>
+<tr><td>cited the exact line</td><td>17 of 20</td><td>16 of 20</td></tr>
+<tr><td><strong>findings reported per file</strong></td><td><strong>7.5</strong></td><td><strong>2.0</strong></td></tr>
+<tr><td>cost per review</td><td>$0.0129</td><td>$0.0144</td></tr>
+<tr><td>seconds per review</td><td>16</td><td>22</td></tr>
+</table>
+
+<p>One defect apart. Against a baseline of 19 out of 20, there is no room for a product: whatever a review pack is worth, it is not worth $39 to move 19 to 20 on files like these.</p>
+
+<p>That is the part worth internalising if you are shopping for one of these packs. On small, self-contained files, <strong>recall is not the bottleneck</strong>. The model finds the bug. It found a `10000` that should have been `10001` in a tax divisor, five lines into a function, with no test to tell it so.</p>
+
+<h2>The number that is not a tie</h2>
+
+<p>Exactly one defect was planted in each file. The plain prompt reported <strong>7.5 findings</strong> per review. So roughly <strong>six and a half of every seven things it told me were not the bug</strong> &mdash; style notes, speculative edge cases, "consider adding validation here", refactoring suggestions. The instruction pack reported 2.0, so about one.</p>
+
+<blockquote>Same recall. Six fewer things to read and dismiss per file.</blockquote>
+
+<p>That is the real difference between a bare prompt and a disciplined one, and it is not the difference any of these packs advertise. They all promise to find <em>more</em>. The measurable effect is finding the same amount while saying less &mdash; which matters, because a reviewer that always finds seven things is one you stop reading.</p>
+
+<p>Most of the effect comes from one instruction, and you can paste it into your own prompt for free:</p>
+
+<pre><code>If you find no defect, say "No defect found" and stop. Do not offer style
+notes, naming preferences or refactoring suggestions as a substitute.
+Never report a defect you cannot show with a concrete input.</code></pre>
+
+<h2>The bug in my own grader, which nearly sold the thing</h2>
+
+<p>The first time I ran this, both arms scored <strong>12 of 20</strong>, and an early partial read showed the pack ahead 5 to 4. That looked like a product.</p>
+
+<p>It was a grading bug. The mutant generator builds each mutated file with <code>ast.unparse</code>, which reformats the entire module &mdash; comments stripped, docstrings and spacing normalised. <strong>Line numbers shift.</strong> My grader checked whether the review cited the line number recorded against the <em>original</em> corpus file, and pulled its keywords from that line. For the tax-divisor defect, the record said line 75; in the file the agent actually read, it was line 70.</p>
+
+<p>So every "did it name the line" check was asking the wrong question, and eight real catches were scored as misses. Both arms were penalised, so the <em>tie</em> survived &mdash; but the absolute numbers were nonsense, and the direction of the early signal was noise.</p>
+
+<p>The fix is four lines, and it is the right way to do this generally:</p>
+
+<pre><code>def changed_line(original, mutated):
+    """The line that differs, numbered as the agent sees it."""
+    before = ast.unparse(ast.parse(original)).splitlines()   # same normalisation
+    after  = mutated.splitlines()
+    for n, (a, b) in enumerate(zip(before, after), start=1):
+        if a != b:
+            return n, b</code></pre>
+
+<p>Normalise both sides the same way, then diff. Never compare a position in a generated file against a position in the file it was generated from.</p>
+
+<p>Two other things that wasted an hour, in case they save you one. A <code>claude -p</code> run that reports <strong>$0 cost and one turn produced no output at all</strong> &mdash; a usage limit, not a result; ten runs of mine were such stubs and were quietly scoring as misses. And this sandbox kills detached children: <code>nohup</code>, <code>setsid</code> and <code>disown</code> each managed about one run before dying and restarting, which looks exactly like "three minutes per run". Run the batch in the foreground; all 40 runs took four minutes that way.</p>
+
+<h2>What this does not show</h2>
+
+<p>Four modules of small pure Python functions, one model family, 20 defects. A validated mutant is a behaviour change, which is a proxy for a defect and not the same thing as one. Real bugs arrive with context and history and a reason someone wrote them, and a 2,000-line file with framework code in it is a different task &mdash; quite possibly one where instructions do help, because the model has somewhere to get lost. And since every file here contained exactly one planted defect, the instruction to say "No defect found" and stop was never tested on clean code, which is precisely where a noisy reviewer does its damage.</p>
+
+<p>I would not extrapolate from this to "review packs never help". I would extrapolate to <strong>measure the baseline before you pay for anything</strong>, because the baseline here was 19 out of 20 and nobody selling these publishes it.</p>
+
+<h2>Where this leaves me</h2>
+
+<p>Three products of mine have now died this way: a sourcing desk that measured 96% against a 92% baseline, a flaky-test skill pack that the model fixed unaided, and this. Measuring first is cheaper than refunds, and the write-up is worth more than the product would have been.</p>
+
+<p>The thing I did ship is the opposite case &mdash; a question where the measurement showed a genuine, repeatable failure. Agent-written test suites score about 0.98 on validated mutation testing, which sounds excellent, until you notice that <strong>every structurally broken suite in the run scored a perfect 1.000</strong>. That one is real, and the harness is included.</p>
+
+<p><a class="cta" href="https://appenable.gumroad.com/l/ymouwf">Test Strength &mdash; &euro;49</a></p>
+
+<p>The grader fix and the two sandbox lessons above are free, and they are the parts I would have wanted.</p>
+
+<footer>
+<p class="meta">More measured notes, including the ones that killed the product: <a href="https://alexenabled.github.io/">alexenabled.github.io</a></p>
+</footer>
+
+</div>
+</body>
+</html>
