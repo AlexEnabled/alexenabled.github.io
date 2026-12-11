@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Measured notes on coding agents — Alex</title>
-<meta name="description" content="Short studies on what coding agents actually cost and actually catch, each with the method, the raw numbers and the times the measurement was wrong first.">
+<title>Measured notes on coding agents and public data — Alex</title>
+<meta name="description" content="Short studies with the method and the raw numbers attached: what coding agents actually cost and catch, and what public government data says once the trap in it is accounted for.">
 <link rel="canonical" href="https://alexenabled.github.io/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Measured notes on coding agents">
-<meta property="og:description" content="Short studies on what coding agents actually cost and actually catch — method, raw numbers, and the measurement bugs found along the way.">
+<meta property="og:title" content="Measured notes on coding agents and public data">
+<meta property="og:description" content="Short studies with method and raw numbers: what coding agents cost and catch, and what public data says once its traps are accounted for.">
 <meta property="og:url" content="https://alexenabled.github.io/">
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="site.css">
@@ -16,11 +16,11 @@
 <body>
 <div class="wrap">
 
-<h1>Measured notes on coding agents</h1>
-<p class="lede">Most of what is written about what Claude Code costs is arithmetic on a guess. These are the same questions, measured — with the method, the raw numbers, and the times my own measurement turned out to be wrong first.</p>
-<p class="meta">Alex · appenable · last updated 6 December 2026</p>
+<h1>Measured notes</h1>
+<p class="lede">Most of what is written about what Claude Code costs is arithmetic on a guess, and most of what is written from public data skips the reason the obvious reading is wrong. These are those questions, measured — with the method, the raw numbers, and the times my own measurement turned out to be wrong first.</p>
+<p class="meta">Alex · appenable · last updated 11 December 2026</p>
 
-<h2>The studies</h2>
+<h2>Coding agents</h2>
 
 <h3><a href="https://alexenabled.github.io/claude-code-token-costs/">The “wasted tokens” number everyone quotes is about 16× too high</a></h3>
 <p>34,434 of my own Claude Code requests, read out of the transcripts the tool already writes. 59 tool schemas were sent on request after request and never invoked once — 30.67M tokens. Priced the way the popular guides price it, that reads as $117 of waste. It is about <strong>$7.43</strong>, because 97% of input tokens are cache reads and cache reads bill at a tenth of the input rate.</p>
@@ -40,20 +40,27 @@
 <h3><a href="https://alexenabled.github.io/repo-xray-samples/what-static-readers-get-wrong.html">Why dead-code and dependency tools lie to you</a></h3>
 <p>Eleven structural reasons a static reading of a codebase reaches a false conclusion, with real reports for netbox, immich, outline and documenso. immich went from 970 “dead” files to 16 once the eleven were fixed.</p>
 
-<h3><a href="https://alexenabled.github.io/what-actually-breaks/">Used-car buying guides rank model years by how many were sold</a></h3>
-<p>84,715 owner complaints from NHTSA&rsquo;s public record, across 14 of the most common used cars. The data has no denominator &mdash; NHTSA publishes no sales figures &mdash; so ranking model years by raw complaint count partly ranks them by how many were built. What survives is each component&rsquo;s <em>share</em> of a year&rsquo;s complaints against that model&rsquo;s own median: the 2018 Nissan Rogue drew <strong>41.5%</strong> of its complaints about braking, against a 3.4% median.</p>
-
 <h3><a href="https://alexenabled.github.io/claude-code-token-costs/test-strength.html">Every broken test suite scored a perfect 1.000</a></h3>
 <p>599 validated mutants, 32 runs. Tests written by a coding agent score about 0.98 on mutation &mdash; but the three suites that did not even pass on correct code scored <strong>1.000</strong>, because a suite that fails everywhere kills every mutant. Every arm reached 100% statement and decision coverage, so coverage could not tell any of them apart.</p>
+
+<h3><a href="code-review.html">Your AI code reviewer already finds the bug. It also invents six more.</a></h3>
+<p>I built a code-review instruction pack to sell, then measured it against typing &ldquo;review this file and list any bugs&rdquo;. The lazy prompt found <strong>19 of 20</strong> planted defects, so there was no product to sell. It also reported <strong>7.5 findings per file</strong> when exactly one bug existed &mdash; and that, not recall, is what a good prompt fixes. Includes the grader bug that scored both arms 12/20 and nearly sold the thing.</p>
+
+<h2>Public data, read properly</h2>
+
+<p class="lede">Government records that are free to anyone, reorganised into the question a person actually has &mdash; and with the trap that makes the obvious reading wrong written down rather than left in.</p>
+
+<h3><a href="https://alexenabled.github.io/what-actually-delays-you/">Which hour you fly matters 4.7&times; more than which airline</a></h3>
+<p>7,801,408 US flights from the Bureau of Transportation Statistics, October 2025 to September 2026. A departure scheduled at 05:00 ran fifteen or more minutes late <strong>7.6%</strong> of the time; one at 20:00, <strong>35.6%</strong>. Across the eight marketing carriers that filed all twelve months the same measure spans only 1.5&times;. Two carriers stop filing mid-window, both in spring, which quietly turns a twelve-month carrier average into a winter average.</p>
+
+<h3><a href="https://alexenabled.github.io/what-actually-breaks/">Used-car buying guides rank model years by how many were sold</a></h3>
+<p>84,715 owner complaints from NHTSA&rsquo;s public record, across 14 of the most common used cars. The data has no denominator &mdash; NHTSA publishes no sales figures &mdash; so ranking model years by raw complaint count partly ranks them by how many were built. What survives is each component&rsquo;s <em>share</em> of a year&rsquo;s complaints against that model&rsquo;s own median: the 2018 Nissan Rogue drew <strong>41.5%</strong> of its complaints about braking, against a 3.4% median.</p>
 
 <h3><a href="degree-pay.html">Most College Scorecard earnings columns are not per-school</a></h3>
 <p>Every History bachelor&rsquo;s programme in the United States reports the same median earnings figure &mdash; all 1,276 of them. 7,479 business programmes share twenty values between them. The columns with 77% coverage are pooled, and an analysis that ranks schools on them ranks a number they merely share. The column that <em>is</em> per institution shows something better: Mechanical Engineering earnings vary <strong>1.36&times;</strong> between the 90th and 10th percentile school, Philosophy <strong>2.04&times;</strong>.</p>
 
 <h3><a href="recalls.html">Half of all food recalls are two things, and only one is dangerous</a></h3>
 <p>87,949 classified FDA recalls. Undeclared allergens and Listeria are 51% of all food recalls between them &mdash; but <strong>82%</strong> of Listeria recalls are Class I against <strong>33%</strong> for allergens, so counting them together describes neither. And a recall count is not a safety ranking: a recall is usually a firm finding its own problem, so good testing looks worse than none.</p>
-
-<h3><a href="code-review.html">Your AI code reviewer already finds the bug. It also invents six more.</a></h3>
-<p>I built a code-review instruction pack to sell, then measured it against typing &ldquo;review this file and list any bugs&rdquo;. The lazy prompt found <strong>19 of 20</strong> planted defects, so there was no product to sell. It also reported <strong>7.5 findings per file</strong> when exactly one bug existed &mdash; and that, not recall, is what a good prompt fixes. Includes the grader bug that scored both arms 12/20 and nearly sold the thing.</p>
 
 <h2>How these are written</h2>
 <p>Every figure comes from a recorded run rather than an estimate, each study says what it could not measure, and each one lists the times the measurement itself was wrong before the result was. That last section is usually the most useful part: four of the bugs found while writing these made the first answer look <em>better</em> than the truth.</p>
